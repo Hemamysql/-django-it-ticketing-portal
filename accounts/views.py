@@ -94,6 +94,7 @@ def adduser(request):
 
 
 
+
 @login_required
 def admin_dashboard(request):
 
@@ -109,26 +110,46 @@ def admin_dashboard(request):
         role='EMPLOYEE'
     ).count()
 
-    engineer_count = User.objects.filter(role='Support_ENGINEER').count()
+    engineer_count = User.objects.filter(
+        role='Support_ENGINEER'
+    ).count()
 
-    manager_count = User.objects.filter(role='MANAGER').count()
+    manager_count = User.objects.filter(
+        role='MANAGER'
+    ).count()
 
     # Total tickets
     total_tickets = Ticket.objects.count()
 
     # Active tickets
-    open_tickets = Ticket.objects.filter(status__in=ACTIVE_STATUSES).count()
+    open_tickets = Ticket.objects.filter(
+        status__in=ACTIVE_STATUSES
+    ).count()
 
     # Resolved tickets
-    resolved_tickets = Ticket.objects.filter(status='RESOLVED').count()
+    resolved_tickets = Ticket.objects.filter(
+        status='RESOLVED'
+    ).count()
 
     # Recent tickets
-    recent_tickets = Ticket.objects.order_by('-created_at')[:5]
+    recent_tickets = Ticket.objects.order_by(
+        '-created_at'
+    )[:5]
 
+    # Long pending tickets
     long_pending_tickets = Ticket.objects.filter(
         status__in=ACTIVE_STATUSES
     ).order_by('created_at')[:5]
-  
+
+    # Response SLA breached tickets
+    response_breached_tickets = TicketSLA.objects.filter(
+        response_breached=True
+    ).select_related('ticket').order_by('-ticket__created_at')
+
+    # Resolution SLA breached tickets
+    resolution_breached_tickets = TicketSLA.objects.filter(
+        resolution_breached=True
+    ).select_related('ticket').order_by('-ticket__created_at')
 
     return render(request, 'accounts/admin_dashboard.html', {
         'total_users': total_users,
@@ -140,7 +161,12 @@ def admin_dashboard(request):
         'resolved_tickets': resolved_tickets,
         'recent_tickets': recent_tickets,
         'long_pending_tickets': long_pending_tickets,
+
+        # SLA information
+        'response_breached_tickets': response_breached_tickets,
+        'resolution_breached_tickets': resolution_breached_tickets,
     })
+
    
 
 def logoutpage(request):
@@ -235,7 +261,6 @@ def employee_dashboard(request):
     })
 
 
-
 @login_required
 def manager_dashboard(request):
 
@@ -260,12 +285,30 @@ def manager_dashboard(request):
         '-created_at'
     )[:5]
 
+    # Response SLA breached tickets
+    response_breached_tickets = TicketSLA.objects.filter(
+        response_breached=True
+    ).select_related('ticket').order_by('-ticket__created_at')
+
+    # Resolution SLA breached tickets
+    resolution_breached_tickets = TicketSLA.objects.filter(
+        resolution_breached=True
+    ).select_related('ticket').order_by('-ticket__created_at')
+
     return render(request, 'accounts/manager_dashboard.html', {
         'total_tickets': total_tickets,
         'open_tickets': open_tickets,
         'resolved_tickets': resolved_tickets,
         'recent_tickets': recent_tickets,
+
+        # SLA information
+        'response_breached_tickets': response_breached_tickets,
+        'resolution_breached_tickets': resolution_breached_tickets,
     })
+
+
+
+
 
 @login_required
 def all_tickets(request):
