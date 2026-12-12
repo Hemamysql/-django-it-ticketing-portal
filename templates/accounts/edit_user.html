@@ -1,0 +1,71 @@
+ 
+{% extends 'accounts/base.html' %}
+
+{% block title %}Edit User | IT Helpdesk{% endblock %}
+
+{% block page_heading %}Edit User{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white">
+            <h5 class="mb-0">Edit User Details</h5>
+        </div>
+
+        <div class="card-body">
+
+            <p class="text-muted">
+                Update the role and department of
+                <strong>{{ user_obj.username }}</strong>.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+
+                    <label class="form-label">User Role</label>
+
+                    {{ form.role }}
+
+                    {% for error in form.role.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">Department</label>
+
+                    {{ form.department }}
+
+                    {% for error in form.department.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Changes
+                </button>
+
+                <a href="{% url 'manage_users' %}"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,634 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Ticket Details{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid bg-light min-vh-100 p-4">
+
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">Ticket Details</h3>
+
+            <p class="text-secondary mb-0">
+                Ticket No: {{ ticket.ticket_id }}
+            </p>
+        </div>
+
+        {% if request.user.role == 'ADMIN' or request.user.role == 'MANAGER' %}
+
+            <a href="{% url 'all_tickets' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to All Tickets
+            </a>
+
+        {% elif request.user.role == 'Support_ENGINEER' %}
+
+            <a href="{% url 'engineer_dashboard' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- SUCCESS / ERROR MESSAGES -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- 1. TICKET INFORMATION -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-ticket-detailed me-2"></i>
+                    {{ ticket.ticket_id }}
+                </h5>
+
+                <span class="badge
+                    {% if ticket.status == 'RESOLVED' %}
+                        bg-success
+                    {% elif ticket.status == 'CLOSED' %}
+                        bg-dark
+                    {% elif ticket.status == 'REOPENED' %}
+                        bg-danger
+                    {% elif ticket.status == 'IN_PROGRESS' %}
+                        bg-warning text-dark
+                    {% elif ticket.status == 'ACKNOWLEDGED' %}
+                        bg-info text-dark
+                    {% elif ticket.status == 'AWAITING_USER_REPLY' %}
+                        bg-warning text-dark
+                    {% else %}
+                        bg-primary
+                    {% endif %}">
+
+                    {{ ticket.get_status_display }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">
+                {{ ticket.summary }}
+            </h5>
+
+
+            <div class="row g-4 mb-4">
+
+                <div class="col-md-3">
+
+                    <small class="text-secondary">Category</small>
+
+                    <h6 class="mt-1">
+                        {{ ticket.category }}
+                    </h6>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-secondary">Priority</small>
+
+                    <h6 class="mt-1">
+
+                        <span class="badge
+                            {% if ticket.priority == 'CRITICAL' %}
+                                bg-danger
+                            {% elif ticket.priority == 'HIGH' %}
+                                bg-warning text-dark
+                            {% elif ticket.priority == 'MEDIUM' %}
+                                bg-info text-dark
+                            {% else %}
+                                bg-secondary
+                            {% endif %}">
+
+                            {{ ticket.get_priority_display }}
+
+                        </span>
+
+                    </h6>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-secondary">Reported By</small>
+
+                    <h6 class="mt-1">
+                        {{ ticket.created_by.get_full_name|default:ticket.created_by.username }}
+                    </h6>
+
+                </div>
+
+
+                <div class="col-md-3">
+
+                    <small class="text-secondary">Assigned Engineer</small>
+
+                    <h6 class="mt-1">
+
+                        {% if ticket.assigned_to %}
+
+                            {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+
+                        {% else %}
+
+                            Not Assigned
+
+                        {% endif %}
+
+                    </h6>
+
+                </div>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- DESCRIPTION -->
+
+            <h6 class="fw-bold mb-3">
+                Detailed Description
+            </h6>
+
+            <div class="bg-light rounded p-3">
+
+                <p class="mb-0" style="white-space: pre-line;">
+                    {{ ticket.description }}
+                </p>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- DATES -->
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <small class="text-secondary">
+                        Created On
+                    </small>
+
+                    <p class="fw-semibold mb-0">
+                        {{ ticket.created_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-secondary">
+                        Last Updated
+                    </small>
+
+                    <p class="fw-semibold mb-0">
+                        {{ ticket.updated_at|date:"d M Y, h:i A" }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- 2. UPDATE TICKET STATUS -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-arrow-repeat me-2"></i>
+                Update Ticket Status
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <p class="text-secondary">
+
+                Current Status:
+
+                <strong>
+                    {{ ticket.get_status_display }}
+                </strong>
+
+            </p>
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="form_type"
+                       value="status">
+
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Select New Status
+                        </label>
+
+
+                        <select name="new_status"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Choose Status
+                            </option>
+
+
+                            {% if request.user.role == 'ADMIN' or request.user.role == 'MANAGER' %}
+
+                                {% for value, label in ticket.STATUS_CHOICES %}
+
+                                    {% if value != ticket.status %}
+
+                                        <option value="{{ value }}">
+                                            {{ label }}
+                                        </option>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+
+                            {% elif request.user.role == 'Support_ENGINEER' %}
+
+                                {% for value, label in ticket.STATUS_CHOICES %}
+
+                                    {% if value == 'ACKNOWLEDGED' or value == 'IN_PROGRESS' or value == 'AWAITING_USER_REPLY' or value == 'RESOLVED' %}
+
+                                        {% if value in allowed_statuses %}
+
+                                            <option value="{{ value }}">
+                                                {{ label }}
+                                            </option>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+
+                            {% elif request.user.role == 'EMPLOYEE' %}
+
+                                {% if ticket.status == 'RESOLVED' %}
+
+                                    <option value="CLOSED">
+                                        Closed
+                                    </option>
+
+                                {% elif ticket.status == 'CLOSED' %}
+
+                                    <option value="REOPENED">
+                                        Reopened
+                                    </option>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-3 mb-3">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-check-circle me-2"></i>
+                            Update Status
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- 3. TICKET STATUS HISTORY -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-clock-history me-2"></i>
+                Status History
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% for history in status_history %}
+
+                <div class="border-start border-3 border-primary ps-3 mb-4">
+
+                    <div class="d-flex justify-content-between flex-wrap">
+
+                        <strong>
+
+                            {{ history.old_status }}
+
+                            <i class="bi bi-arrow-right mx-2"></i>
+
+                            {{ history.new_status }}
+
+                        </strong>
+
+
+                        <small class="text-secondary">
+
+                            {{ history.changed_at|date:"d M Y, h:i A" }}
+
+                        </small>
+
+                    </div>
+
+
+                    <div class="text-secondary small mt-2">
+
+                        Changed by:
+
+                        {% if history.changed_by %}
+
+                            {{ history.changed_by.get_full_name|default:history.changed_by.username }}
+
+                        {% else %}
+
+                            User account deleted
+
+                        {% endif %}
+
+                    </div>
+
+
+                    {% if history.note %}
+
+                        <p class="mt-2 mb-0">
+                            {{ history.note }}
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+
+            {% empty %}
+
+                <p class="text-secondary text-center py-3 mb-0">
+
+                    No status changes have been recorded yet.
+
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+
+    <!-- 4. COMMENTS AND UPDATES -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-semibold">
+
+                <i class="bi bi-chat-left-text me-2"></i>
+
+                Comments & Updates
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+
+            <!-- DISPLAY COMMENTS -->
+
+            {% for comment in comments %}
+
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+
+                        <strong>
+
+                            {{ comment.sender.get_full_name|default:comment.sender.username }}
+
+                        </strong>
+
+
+                        <small class="text-secondary">
+
+                            {{ comment.created_at|date:"d M Y, h:i A" }}
+
+                        </small>
+
+                    </div>
+
+
+                    <p class="mb-2" style="white-space: pre-line;">
+
+                        {{ comment.message }}
+
+                    </p>
+
+
+                    {% if comment.attachment %}
+
+                        <div class="mt-2">
+
+                            <i class="bi bi-paperclip me-1"></i>
+
+                            <a href="{{ comment.attachment.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                View Attachment
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+            {% empty %}
+
+                <p class="text-secondary text-center py-3">
+
+                    No comments have been added yet.
+
+                </p>
+
+            {% endfor %}
+
+
+            <hr class="my-4">
+
+
+            <!-- ADD COMMENT -->
+
+            <h6 class="fw-bold mb-3">
+                Add a Comment
+            </h6>
+
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+
+                <div class="mb-3">
+
+                    <label for="{{ comment_form.message.id_for_label }}"
+                           class="form-label">
+
+                        Your Comment
+
+                    </label>
+
+
+                    {{ comment_form.message }}
+
+
+                    {% for error in comment_form.message.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label for="{{ comment_form.attachment.id_for_label }}"
+                           class="form-label">
+
+                        Attach File (Optional)
+
+                    </label>
+
+
+                    {{ comment_form.attachment }}
+
+
+                    {% for error in comment_form.attachment.errors %}
+
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="text-end">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-send me-2"></i>
+
+                        Submit Comment
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

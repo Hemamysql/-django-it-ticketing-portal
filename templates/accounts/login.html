@@ -1,0 +1,26 @@
+{% extends 'accounts/base.html' %}
+{% block content %}
+
+<div class="col-md-10  p-3">
+
+            <h4 class="text-secondary mb-4">
+                <i class="bi bi-headset"></i>WELCOME TO HELPDESK PORTAL
+           
+
+</div>
+
+<form method="POST" action="{% url 'login' %}">
+
+    {% csrf_token %}
+    
+    <input type="text" name="usern" placeholder="Username" required>
+
+    <input type="password" name="passw" placeholder="Password" required>
+
+    <button type="submit" class="btn btn-primary">
+        Login
+    </button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,543 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid bg-light min-vh-100 p-4">
+
+    <!-- Page Header -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">{{ page_title }}</h3>
+
+            <p class="text-secondary mb-0">
+                View and monitor ticket records.
+            </p>
+        </div>
+
+
+        <!-- Back to Dashboard -->
+
+        {% if request.user.role == 'ADMIN' %}
+
+            <a href="{% url 'admin_dashboard' %}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+
+            </a>
+
+        {% elif request.user.role == 'MANAGER' %}
+
+            <a href="{% url 'manager_dashboard' %}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+
+            </a>
+
+        {% elif request.user.role == 'Support_ENGINEER' %}
+
+            <a href="{% url 'engineer_dashboard' %}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'employee_dashboard' %}"
+               class="btn btn-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Search and Filters -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <!-- Preserve Dashboard Scope -->
+
+                <input type="hidden"
+                       name="scope"
+                       value="{{ scope }}">
+
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Search -->
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            Search Tickets
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Ticket number, issue or username"
+                               value="{{ search_query }}">
+
+                    </div>
+
+
+                    <!-- Status Filter -->
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Filter by Status
+                        </label>
+
+                        <select name="status" class="form-select">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            {% for value, label in status_choices %}
+
+                                <option value="{{ value }}"
+                                    {% if status_filter == value %}selected{% endif %}>
+
+                                    {{ label }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Priority Filter -->
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Filter by Priority
+                        </label>
+
+                        <select name="priority" class="form-select">
+
+                            <option value="">
+                                All Priorities
+                            </option>
+
+                            {% for value, label in priority_choices %}
+
+                                <option value="{{ value }}"
+                                    {% if priority_filter == value %}selected{% endif %}>
+
+                                    {{ label }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Search and Reset Buttons -->
+
+                    <div class="col-md-2 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+                            Search
+
+                        </button>
+
+
+                        <a href="{% url 'all_tickets' %}?scope={{ scope|urlencode }}"
+                           class="btn btn-secondary">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Ticket Table -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="mb-0 fw-semibold">
+
+                    <i class="bi bi-ticket-detailed me-2"></i>
+
+                    Ticket Records
+
+                </h5>
+
+                <span class="badge bg-primary">
+
+                    {{ page_obj.paginator.count }} Tickets
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Ticket No.</th>
+
+                            <th>Issue Summary</th>
+
+                            <th>Reported By</th>
+
+                            <th>Category</th>
+
+                            <th>Priority</th>
+
+                            <th>Status</th>
+
+                            <th>Assigned Engineer</th>
+
+                            <th>Created Date</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for ticket in page_obj %}
+
+                        <tr>
+
+                            <!-- Ticket Number -->
+
+                            <td class="fw-semibold">
+
+                                <a href="{% url 'ticket_detail' ticket.ticket_id %}"
+                                   class="text-primary text-decoration-none">
+
+                                    {{ ticket.ticket_id }}
+
+                                </a>
+
+                            </td>
+
+
+                            <!-- Issue Summary -->
+
+                            <td>
+                                {{ ticket.summary }}
+                            </td>
+
+
+                            <!-- Employee Name -->
+
+                            <td>
+
+                                {% if ticket.created_by %}
+
+                                    {{ ticket.created_by.get_full_name|default:ticket.created_by.username }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Category -->
+
+                            <td>
+                                {{ ticket.category }}
+                            </td>
+
+
+                            <!-- Priority -->
+
+                            <td>
+
+                                <span class="badge
+
+                                    {% if ticket.priority == 'CRITICAL' %}
+                                        bg-danger
+
+                                    {% elif ticket.priority == 'HIGH' %}
+                                        bg-warning text-dark
+
+                                    {% elif ticket.priority == 'MEDIUM' %}
+                                        bg-info text-dark
+
+                                    {% else %}
+                                        bg-secondary
+
+                                    {% endif %}">
+
+                                    {{ ticket.get_priority_display }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Status -->
+
+                            <td>
+
+                                <span class="badge
+
+                                    {% if ticket.status == 'RESOLVED' %}
+                                        bg-success
+
+                                    {% elif ticket.status == 'CLOSED' %}
+                                        bg-dark
+
+                                    {% elif ticket.status == 'REOPENED' %}
+                                        bg-danger
+
+                                    {% elif ticket.status == 'IN_PROGRESS' %}
+                                        bg-warning text-dark
+
+                                    {% elif ticket.status == 'ACKNOWLEDGED' %}
+                                        bg-info text-dark
+
+                                    {% elif ticket.status == 'AWAITING_USER_REPLY' %}
+                                        bg-secondary
+
+                                    {% else %}
+                                        bg-primary
+
+                                    {% endif %}">
+
+                                    {{ ticket.get_status_display }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Assigned Engineer -->
+
+                            <td>
+
+                                {% if ticket.assigned_to %}
+
+                                    {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+
+                                {% else %}
+
+                                    <span class="text-danger">
+                                        Not Assigned
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Created Date -->
+
+                            <td>
+                                {{ ticket.created_at|date:"d M Y" }}
+                            </td>
+
+                        </tr>
+
+
+                        <!-- No Tickets -->
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="8" class="text-center py-5">
+
+                                <i class="bi bi-inbox fs-1 text-secondary"></i>
+
+                                <h6 class="mt-3">
+                                    No Tickets Found
+                                </h6>
+
+                                <p class="text-secondary mb-0">
+
+                                    No tickets match your search or filter criteria.
+
+                                </p>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Pagination -->
+
+        <div class="card-footer bg-white">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <!-- Showing Record Count -->
+
+                <small class="text-secondary">
+
+                    {% if page_obj.paginator.count %}
+
+                        Showing {{ page_obj.start_index }}
+                        to {{ page_obj.end_index }}
+                        of {{ page_obj.paginator.count }} tickets
+
+                    {% else %}
+
+                        No records to display
+
+                    {% endif %}
+
+                </small>
+
+
+                <!-- Pagination Buttons -->
+
+                <nav>
+
+                    <ul class="pagination mb-0">
+
+                        <!-- Previous -->
+
+                        {% if page_obj.has_previous %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+
+                                   href="?page={{ page_obj.previous_page_number }}&scope={{ scope|urlencode }}&search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&priority={{ priority_filter|urlencode }}">
+
+                                    Previous
+
+                                </a>
+
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+
+                                <span class="page-link">
+                                    Previous
+                                </span>
+
+                            </li>
+
+                        {% endif %}
+
+
+                        <!-- Current Page -->
+
+                        <li class="page-item active">
+
+                            <span class="page-link">
+
+                                {{ page_obj.number }}
+
+                            </span>
+
+                        </li>
+
+
+                        <!-- Next -->
+
+                        {% if page_obj.has_next %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+
+                                   href="?page={{ page_obj.next_page_number }}&scope={{ scope|urlencode }}&search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}&priority={{ priority_filter|urlencode }}">
+
+                                    Next
+
+                                </a>
+
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+
+                                <span class="page-link">
+                                    Next
+                                </span>
+
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

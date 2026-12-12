@@ -1,0 +1,32 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}
+    Home - IT Helpdesk
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="text-center">
+        <h1 class="display-4 fw-bold">
+            Welcome to IT Helpdesk Portal
+        </h1>
+
+        <p class="lead text-secondary mt-3">
+            IT Ticketing and Incident Management System
+        </p>
+
+        <p>
+            Manage your IT issues, raise support tickets
+            and track their status easily.
+        </p>
+
+        <a href="{% url 'login' %}" class="btn btn-primary mt-3">
+            Login
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

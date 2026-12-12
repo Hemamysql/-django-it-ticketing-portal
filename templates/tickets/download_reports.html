@@ -1,0 +1,191 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Page Heading -->
+
+    <div class="mb-4">
+        <h3 class="fw-bold">
+            <i class="bi bi-download me-2"></i>
+            Download Ticket Reports
+        </h3>
+
+        <p class="text-muted">
+            View and download detailed ticket records.
+        </p>
+    </div>
+
+    <!-- Date Filter -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="get" class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+
+                    <label class="form-label">From Date</label>
+
+                    <input type="date"
+                           name="from_date"
+                           class="form-control"
+                           value="{{ from_date }}">
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">To Date</label>
+
+                    <input type="date"
+                           name="to_date"
+                           class="form-control"
+                           value="{{ to_date }}">
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i>
+                        Apply Filter
+                    </button>
+
+                    <a href="{% url 'download_reports' %}"
+                       class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+
+                    <button type="submit"
+                            name="download"
+                            value="csv"
+                            class="btn btn-success">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                        Download CSV
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% if date_error %}
+                <div class="alert alert-danger mt-3 mb-0">
+                    {{ date_error }}
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Ticket Count -->
+
+    <div class="mb-3">
+        <h5 class="fw-bold">
+            Ticket Details
+            <span class="badge bg-primary">
+                {{ tickets|length }}
+            </span>
+        </h5>
+    </div>
+
+    <!-- Ticket Details Table -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-bordered align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Issue Summary</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created By</th>
+                            <th>Assigned Engineer</th>
+                            <th>Created Date</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for ticket in tickets %}
+
+                        <tr>
+
+                            <td class="fw-bold">
+                                {{ ticket.ticket_id }}
+                            </td>
+
+                            <td>
+                                {{ ticket.summary }}
+                            </td>
+
+                            <td>
+                                {{ ticket.category }}
+                            </td>
+
+                            <td>
+                                {{ ticket.priority }}
+                            </td>
+
+                            <td>
+                                {{ ticket.status }}
+                            </td>
+
+                            <td>
+                                {{ ticket.created_by.username }}
+                            </td>
+
+                            <td>
+                                {% if ticket.assigned_to %}
+                                    {{ ticket.assigned_to.username }}
+                                {% else %}
+                                    <span class="text-muted">
+                                        Not Assigned
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ ticket.created_at|date:"d-m-Y H:i" }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                No ticket records found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

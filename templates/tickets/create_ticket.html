@@ -1,0 +1,92 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+      {% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert alert-success" role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+    {% endif %}
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Create New Ticket</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Issue Summary</label>
+                            {{ form.summary }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Detailed Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            {{ form.category }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Priority</label>
+                            {{ form.priority }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Support Engineer</label>
+                            {{ form.assigned_to }}
+                            <!-- <small class="text-muted">
+                                Leave blank for automatic engineer assignment.
+                            </small> -->
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a href="{% url 'home' %}"
+                               class="btn btn-secondary">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                Submit Ticket
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

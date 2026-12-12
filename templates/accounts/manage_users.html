@@ -1,0 +1,237 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Manage Users | IT Helpdesk{% endblock %}
+
+{% block page_heading %}Manage Users{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold">Manage Users</h2>
+            <p class="text-muted">View and manage registered users.</p>
+        </div>
+
+        <a href="{% url 'adduser' %}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>
+            Add New User
+        </a>
+
+    </div>
+
+
+    <!-- Search and Filter -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">Search User</label>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Username, name or Employee ID"
+                               value="{{ search }}">
+
+                    </div>
+
+
+                    <div class="col-md-4 mb-3">
+
+                        <label class="form-label">Filter by Role</label>
+
+                        <select name="role" class="form-select">
+
+                            <option value="">All Roles</option>
+
+                            {% for value, label in role_choices %}
+
+                                <option value="{{ value }}"
+                                    {% if selected_role == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-2 mb-3">
+
+                        <button type="submit" class="btn btn-primary w-100">
+
+                            <i class="bi bi-search me-2"></i>
+                            Search
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Registered Users Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0">Registered Users</h5>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Username</th>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for user_obj in users %}
+
+                        <tr>
+
+                            <td>{{ user_obj.username }}</td>
+
+                            <td>{{ user_obj.employee_id }}</td>
+
+                            <td>
+                                {{ user_obj.first_name }}
+                                {{ user_obj.last_name }}
+                            </td>
+
+                            <td>{{ user_obj.email }}</td>
+
+                            <td>
+                                {{ user_obj.department|default:"-" }}
+                            </td>
+
+                            <td>
+                                {{ user_obj.get_role_display }}
+                            </td>
+
+                            <td>
+
+                                {% if user_obj.is_active %}
+
+                                    <span class="badge bg-success">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Edit and Delete Actions -->
+                            <td>
+
+                                {% if user_obj != request.user %}
+
+                                    <a href="{% url 'edit_user' user_obj.id %}"
+                                       class="btn btn-sm btn-primary">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+
+                                    </a>
+
+
+                                    <form method="POST"
+                                          action="{% url 'delete_user' user_obj.id %}"
+                                          class="d-inline">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Are you sure you want to delete this user?')">
+
+                                            <i class="bi bi-trash"></i>
+                                            Delete
+
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        Current Admin
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="8" class="text-center text-muted py-4">
+
+                                No users found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

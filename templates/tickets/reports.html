@@ -1,0 +1,199 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Page Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold">
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Ticket SUMMARY
+            </h3>
+            <p class="text-muted mb-0">
+                Overview of ticket statistics and distribution
+            </p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Tickets</p>
+                    <h2 class="fw-bold text-primary">
+                        {{ total_tickets }}
+                    </h2>
+                    <i class="bi bi-ticket-perforated text-primary fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Active Tickets</p>
+                    <h2 class="fw-bold text-warning">
+                        {{ active_tickets }}
+                    </h2>
+                    <i class="bi bi-hourglass-split text-warning fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Resolved Tickets</p>
+                    <h2 class="fw-bold text-success">
+                        {{ resolved_tickets }}
+                    </h2>
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Closed Tickets</p>
+                    <h2 class="fw-bold text-secondary">
+                        {{ closed_tickets }}
+                    </h2>
+                    <i class="bi bi-lock text-secondary fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Status and Priority Reports -->
+    <div class="row g-4">
+
+        <!-- Status-wise Report -->
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        Status-wise Report
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ticket Status</th>
+                                    <th class="text-end">Number of Tickets</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in status_counts %}
+
+                                <tr>
+                                    <td>
+                                        {{ item.status }}
+                                    </td>
+
+                                    <td class="text-end fw-bold">
+                                        {{ item.total }}
+                                    </td>
+                                </tr>
+
+                                {% empty %}
+
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">
+                                        No ticket records found.
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Priority-wise Report -->
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        Priority-wise Report
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Priority</th>
+                                    <th class="text-end">Number of Tickets</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for item in priority_counts %}
+
+                                <tr>
+                                    <td>
+                                        {{ item.priority }}
+                                    </td>
+
+                                    <td class="text-end fw-bold">
+                                        {{ item.total }}
+                                    </td>
+                                </tr>
+
+                                {% empty %}
+
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">
+                                        No ticket records found.
+                                    </td>
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

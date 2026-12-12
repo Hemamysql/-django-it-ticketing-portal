@@ -1,0 +1,22 @@
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+env/
+proenv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Django logs
+*.log
+
+# User uploaded files
+media/
+
+# Celery generated files
+celerybeat-schedule*

@@ -1,0 +1,332 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid bg-light min-vh-100 p-4">
+
+    <!-- Dashboard Heading -->
+
+    <h3 class="fw-bold mb-4">Admin Dashboard</h3>
+
+
+    <!-- Action Buttons -->
+
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-4">
+
+        <a href="{% url 'adduser' %}" class="btn btn-primary">
+
+            <i class="bi bi-person-plus me-2"></i>
+            Create New User
+
+        </a>
+
+
+        <a href="{% url 'all_tickets' %}" class="btn btn-primary">
+
+            <i class="bi bi-ticket-perforated me-2"></i>
+            View All Tickets
+
+        </a>
+
+
+        <a href="{% url 'manage_users' %}" class="btn btn-primary">
+
+            <i class="bi bi-people me-2"></i>
+            Manage Users
+
+        </a>
+
+
+     
+        
+
+    </div>
+
+
+    <!-- Dashboard Cards -->
+
+    <div class="row g-3 mb-4">
+
+
+        <!-- Total Users -->
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-secondary">
+                        Total Users
+                    </h6>
+
+                    <h2 class="fw-bold">
+                        {{ total_users }}
+                    </h2>
+
+                    <i class="bi bi-people text-primary fs-3"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Total Tickets -->
+
+        <div class="col-md-3">
+
+            <a href="{% url 'all_tickets' %}?scope=dashboard"
+               class="text-decoration-none text-dark d-block h-100">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-secondary">
+                            Total Tickets
+                        </h6>
+
+                        <h2 class="fw-bold">
+                            {{ total_tickets }}
+                        </h2>
+
+                        <i class="bi bi-ticket-perforated text-primary fs-3"></i>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- Active Tickets -->
+
+        <div class="col-md-3">
+
+            <a href="{% url 'all_tickets' %}?scope=active"
+               class="text-decoration-none text-dark d-block h-100">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-secondary">
+                            Active Tickets
+                        </h6>
+
+                        <h2 class="fw-bold">
+                            {{ open_tickets }}
+                        </h2>
+
+                        <i class="bi bi-hourglass-split text-warning fs-3"></i>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- Resolved Tickets -->
+
+        <div class="col-md-3">
+
+            <a href="{% url 'all_tickets' %}?scope=resolved"
+               class="text-decoration-none text-dark d-block h-100">
+
+                <div class="card shadow-sm border-0 h-100">
+
+                    <div class="card-body">
+
+                        <h6 class="text-secondary">
+                            Resolved Tickets
+                        </h6>
+
+                        <h2 class="fw-bold">
+                            {{ resolved_tickets }}
+                        </h2>
+
+                        <i class="bi bi-check-circle text-success fs-3"></i>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Long Pending Tickets -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="mb-0 fw-semibold">
+
+                <i class="bi bi-exclamation-circle me-2 text-danger"></i>
+
+                Long Pending Tickets
+
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Ticket No.</th>
+                            <th>Issue Summary</th>
+                            <th>Reported By</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned Engineer</th>
+                            <th>Pending Since</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for ticket in long_pending_tickets %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+
+                                {% if ticket.ticket_id %}
+
+                                    <a href="{% url 'ticket_detail' ticket.ticket_id %}"
+                                       class="text-primary text-decoration-none">
+
+                                        {{ ticket.ticket_id }}
+
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="text-danger">ID Missing</span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                {{ ticket.summary }}
+                            </td>
+
+
+                            <td>
+
+                                {% if ticket.created_by %}
+
+                                    {{ ticket.created_by.get_full_name|default:ticket.created_by.username }}
+
+                                {% else %}
+                                    -
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="badge
+                                    {% if ticket.priority == 'CRITICAL' %}
+                                        bg-danger
+                                    {% elif ticket.priority == 'HIGH' %}
+                                        bg-warning text-dark
+                                    {% elif ticket.priority == 'MEDIUM' %}
+                                        bg-info text-dark
+                                    {% else %}
+                                        bg-secondary
+                                    {% endif %}">
+
+                                    {{ ticket.get_priority_display }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+                                {{ ticket.get_status_display }}
+                            </td>
+
+
+                            <td>
+
+                                {% if ticket.assigned_to %}
+
+                                    {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+
+                                {% else %}
+
+                                    <span class="text-danger">
+                                        Not Assigned
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                {{ ticket.created_at|timesince }}
+                            </td>
+
+                        </tr>
+
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="7" class="text-center py-5">
+
+                                <i class="bi bi-check-circle fs-1 text-success"></i>
+
+                                <p class="text-secondary mt-2 mb-0">
+                                    No active tickets found.
+                                </p>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
