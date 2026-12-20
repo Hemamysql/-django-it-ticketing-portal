@@ -32,3 +32,15 @@ def check_sla_breaches():
             sla.resolution_breached = True
 
         sla.save()
+
+
+        if (
+            (sla.response_breached or sla.resolution_breached)
+            and not sla.escalated
+        ):
+
+            sla.escalated = True
+
+            sla.escalated_at = current_time
+
+        sla.save()

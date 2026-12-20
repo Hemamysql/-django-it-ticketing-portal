@@ -1,12 +1,8 @@
-
-
-from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.http import HttpResponse
 from django.db.models import Count
 import csv
-from .models import *
 from accounts.models import *
 from django.conf import settings
 from .forms import *
@@ -14,7 +10,6 @@ from .models import *
 from django.utils.dateparse import parse_date
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.db.models import Q
@@ -37,7 +32,7 @@ ACTIVE_STATUSES = [
 
 
 
-# @login_required
+@login_required
 def create_ticket(request):
 
     if request.method == "POST":
@@ -166,7 +161,7 @@ def all_tickets(request):
             )
             page_title = 'Assigned Tickets'
 
-        # Manager: tickets belonging to their department
+        
         elif request.user.role == 'MANAGER':
 
                 
@@ -244,7 +239,7 @@ def all_tickets(request):
         request.GET.get('page')
     )
 
-    return render(request, 'accounts/all_tickets.html', {
+    return render(request, 'tickets/all_tickets.html', {
 
         'page_obj': page_obj,
         'page_title': page_title,
@@ -267,10 +262,7 @@ def ticket_detail(request, ticket_id):
 
     if request.user.role in ['ADMIN', 'MANAGER']:
 
-        ticket = get_object_or_404(
-            Ticket,
-            ticket_id=ticket_id
-        )
+        ticket = get_object_or_404(Ticket,ticket_id=ticket_id)
 
     elif request.user.role == 'EMPLOYEE':
 
@@ -476,7 +468,7 @@ def ticket_detail(request, ticket_id):
 
     return render(
         request,
-        'accounts/ticket_detail.html',
+        'tickets/ticket_detail.html',
         {
             'ticket': ticket,
 
@@ -547,6 +539,26 @@ def reports_view(request):
         total=Count('id')
     ).order_by('priority')
 
+
+
+        # SLA response breaches
+    response_breached_count = TicketSLA.objects.filter(
+       
+        response_breached=True
+    ).count()
+
+    # SLA resolution breaches
+    resolution_breached_count = TicketSLA.objects.filter(
+      
+        resolution_breached=True
+    ).count()
+
+    # Escalated tickets
+    escalated_count = TicketSLA.objects.filter(
+      
+        escalated=True
+    ).count()
+
     # 5. Send data to HTML template
 
     context = {
@@ -556,6 +568,9 @@ def reports_view(request):
         'closed_tickets': closed_tickets,
         'status_counts': status_counts,
         'priority_counts': priority_counts,
+        'response_breached_count': response_breached_count,
+        'resolution_breached_count': resolution_breached_count,
+        'escalated_count': escalated_count,
     }
 
     return render(
@@ -590,7 +605,6 @@ def download_reports_view(request):
     else:
         return HttpResponseForbidden("Access Denied")
 
-    # 2. Optimize related-object retrieval
 
     tickets = tickets.select_related(
         'category',

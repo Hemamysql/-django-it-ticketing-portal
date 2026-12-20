@@ -509,6 +509,110 @@
 
                             </div>
 
+
+                            <!-- Automatically Escalated Tickets -->
+
+                            <div class="card shadow-sm border-0 mt-4">
+
+                                <div class="card-header bg-white py-3">
+
+                                    <h5 class="mb-0 fw-semibold">
+                                        <i class="bi bi-exclamation-circle me-2 text-danger"></i>
+                                        Automatically Escalated Tickets
+
+                                        <span class="badge bg-danger ms-2">
+                                            {{ escalated_count }}
+                                        </span>
+                                    </h5>
+
+                                </div>
+
+                                <div class="card-body p-0">
+
+                                    <div class="table-responsive">
+
+                                        <table class="table table-hover align-middle mb-0">
+
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Ticket No.</th>
+                                                    <th>Issue Summary</th>
+                                                    <th>Priority</th>
+                                                    <th>Status</th>
+                                                    <th>Assigned Engineer</th>
+                                                    <th>Escalated At</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+
+                                                {% for sla in escalated_tickets %}
+
+                                                <tr>
+
+                                                    <td class="fw-semibold">
+                                                        <a href="{% url 'ticket_detail' sla.ticket.ticket_id %}"
+                                                        class="text-primary text-decoration-none">
+                                                            {{ sla.ticket.ticket_id }}
+                                                        </a>
+                                                    </td>
+
+                                                    <td>{{ sla.ticket.summary }}</td>
+
+                                                    <td>
+                                                        <span class="badge
+                                                            {% if sla.ticket.priority == 'CRITICAL' %}
+                                                                bg-danger
+                                                            {% elif sla.ticket.priority == 'HIGH' %}
+                                                                bg-warning text-dark
+                                                            {% elif sla.ticket.priority == 'MEDIUM' %}
+                                                                bg-info text-dark
+                                                            {% else %}
+                                                                bg-secondary
+                                                            {% endif %}">
+                                                            {{ sla.ticket.get_priority_display }}
+                                                        </span>
+                                                    </td>
+
+                                                    <td>
+                                                        {{ sla.ticket.get_status_display }}
+                                                    </td>
+
+                                                    <td>
+                                                        {% if sla.ticket.assigned_to %}
+                                                            {{ sla.ticket.assigned_to.get_full_name|default:sla.ticket.assigned_to.username }}
+                                                        {% else %}
+                                                            <span class="text-danger">Not Assigned</span>
+                                                        {% endif %}
+                                                    </td>
+
+                                                    <td>
+                                                        {{ sla.escalated_at|date:"d M Y, h:i A" }}
+                                                    </td>
+
+                                                </tr>
+
+                                                {% empty %}
+
+                                                <tr>
+                                                    <td colspan="6" class="text-center text-secondary py-4">
+                                                        No escalated tickets found.
+                                                    </td>
+                                                </tr>
+
+                                                {% endfor %}
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
                         </div>
 
                     </div>

@@ -70,7 +70,49 @@
         </div>
 
     </div>
+    <!-- SLA Summary Cards -->
+    <div class="row g-3 mb-4">
 
+        <!-- Response SLA Breached -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Response SLA Breached</p>
+                    <h2 class="fw-bold text-danger">
+                        {{ response_breached_count }}
+                    </h2>
+                    <i class="bi bi-exclamation-circle text-danger fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resolution SLA Breached -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Resolution SLA Breached</p>
+                    <h2 class="fw-bold text-danger">
+                        {{ resolution_breached_count }}
+                    </h2>
+                    <i class="bi bi-clock-history text-danger fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Escalated Tickets -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Escalated Tickets</p>
+                    <h2 class="fw-bold text-warning">
+                        {{ escalated_count }}
+                    </h2>
+                    <i class="bi bi-arrow-up-circle text-warning fs-3"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
     <!-- Status and Priority Reports -->
     <div class="row g-4">
 
